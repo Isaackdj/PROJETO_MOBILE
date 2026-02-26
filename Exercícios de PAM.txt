@@ -1,0 +1,39 @@
+bit.ly/etec_pam1_2ds_sjc
+
+programação em JavaScript, dois exercícios experimentais:
+
+1-Criar uma página web. Esta página deverá ser utilizada para que o usuário forneça dados
+através de formulários. Também deverá receber, tratar e exibir os resultados obtidos nos
+cálculos a serem realizados na aplicação web. Utilizar os todos os conceitos aprendidos
+nas aulas até o presente momento para resolver este problema.
+Cálculos a serem realizados:
+✓ Dobro
+✓ Triplo
+✓ Quádruplo
+✓ Quíntuplo
+✓ Sêxtuplo
+✓ Quadrado
+✓ Cubo
+✓ Quarta Potência
+✓ Quinta Potência
+✓ Sexta Potência
+✓ Bhaskara
+✓ Média aritmética entre 4 números
+✓ Verificar se um número é par ou ímpar
+
+
+2-• Criar uma página web. Esta página deverá ser utilizada para que o usuário forneça dados
+através do conceito de formulário em HTML. Também deverá receber, tratar e exibir os resultados
+obtidos nos cálculos a serem realizados na aplicação web. Utilizar os todos os conceitos
+aprendidos nas aulas anteriores para resolver este problema.
+
+Observaçõesimportantes:
+
+o Quantidade de parcelas: 2, 3, 4 ou 5.
+
+o Valor da parcela: Não poderá ser inferior a R$ 10,00.
+
+o Taxa de parcelamento: 6% do valor da venda e mais R$ 6,90 para cada parcela.
+
+o Pagamento à vista: 8,5% de desconto no valor da venda.
+
