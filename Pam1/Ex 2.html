@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Vendas com Taxas e Parcelas</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f4; display: flex; gap: 20px; padding: 20px; justify-content: center; }
+        .vitrine, .carrinho { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .vitrine { width: 400px; }
+        .carrinho { width: 380px; }
+        
+        .produto-item { display: flex; justify-content: space-between; margin-bottom: 10px; padding: 8px; border-bottom: 1px solid #eee; }
+        button { cursor: pointer; background: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 4px; }
+        button:hover { background: #0056b3; }
+        button.btn-remover { background: #dc3545; }
+
+        .resumo-box { background: #f9f9f9; padding: 15px; border-radius: 5px; margin-top: 15px; border-left: 5px solid #007bff; }
+        .aviso { color: #d9534f; font-size: 0.85em; margin-top: 5px; font-weight: bold; }
+        select, input { width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 10px; }
+        .total-final { font-size: 1.2em; color: #28a745; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="vitrine">
+    <h2>Produtos</h2>
+    <div id="lista-produtos"></div>
+</div>
+
+<div class="carrinho">
+    <h2>Carrinho</h2>
+    <div id="itens-selecionados" style="max-height: 200px; overflow-y: auto; border-bottom: 1px solid #ddd; margin-bottom: 10px;">
+        </div>
+
+    <label><b>Forma de Pagamento:</b></label>
+    <select id="metodo-pagamento" onchange="atualizarInterface()">
+        <option value="vista">À Vista (8,5% de Desconto)</option>
+        <option value="prazo">A Prazo (Com Taxas)</option>
+    </select>
+
+    <div id="area-parcelas" style="display:none;">
+        <label><b>Parcelar em:</b></label>
+        <select id="num-parcelas" onchange="calcularTudo()">
+            <option value="2">2x</option>
+            <option value="3">3x</option>
+            <option value="4">4x</option>
+            <option value="5">5x</option>
+        </select>
+        <div id="msg-erro" class="aviso"></div>
+    </div>
+
+    <div class="resumo-box">
+        <p>Subtotal Itens: <span id="out-subtotal">R$ 0,00</span></p>
+        <p id="linha-desconto">Desconto (8,5%): <span id="out-desconto">R$ 0,00</span></p>
+        <p id="linha-taxa" style="display:none;">Taxas Adm: <span id="out-taxa">R$ 0,00</span></p>
+        <p class="total-final">Total: <span id="out-total">R$ 0,00</span></p>
+        <p id="detalhe-parcela" style="font-weight: bold; color: #555;"></p>
+    </div>
+    
+    <button onclick="limpar()" style="width: 100%; background: #667; margin-top: 10px;">Limpar Tudo</button>
+</div>
+
+<script>
+    const produtos = [
+        { nome: "Camisa Regata", preco: 19.90 }, { nome: "Camisa Social", preco: 59.90 },
+        { nome: "Blusa", preco: 119.90 }, { nome: "Pullover", preco: 39.90 },
+        { nome: "Sapato", preco: 99.90 }, { nome: "Calça", preco: 39.90 },
+        { nome: "Meias", preco: 9.90 }, { nome: "Luvas", preco: 24.90 },
+        { nome: "Jaqueta", preco: 329.90 }, { nome: "Bermuda", preco: 69.90 },
+        { nome: "Chinelo", preco: 34.90 }, { nome: "Boné", preco: 6.90 }
+    ];
+
+    let carrinho = [];
+
+    // Iniciar Vitrine
+    const divProdutos = document.getElementById('lista-produtos');
+    produtos.forEach((p, i) => {
+        divProdutos.innerHTML += `
+            <div class="produto-item">
+                <span>${p.nome} - <b>R$ ${p.preco.toFixed(2)}</b></span>
+                <button onclick="adicionar(${i})">+</button>
+            </div>`;
+    });
+
+    function adicionar(i) {
+        carrinho.push(produtos[i]);
+        calcularTudo();
+    }
+
+    function remover(i) {
+        carrinho.splice(i, 1);
+        calcularTudo();
+    }
+
+    function limpar() {
+        carrinho = [];
+        calcularTudo();
+    }
+
+    function atualizarInterface() {
+        const metodo = document.getElementById('metodo-pagamento').value;
+        document.getElementById('area-parcelas').style.display = metodo === 'prazo' ? 'block' : 'none';
+        document.getElementById('linha-desconto').style.display = metodo === 'vista' ? 'block' : 'none';
+        document.getElementById('linha-taxa').style.display = metodo === 'prazo' ? 'block' : 'none';
+        calcularTudo();
+    }
+
+    function calcularTudo() {
+        const listaDiv = document.getElementById('itens-selecionados');
+        const metodo = document.getElementById('metodo-pagamento').value;
+        const selectParcelas = document.getElementById('num-parcelas');
+        const msgErro = document.getElementById('msg-erro');
+        
+        listaDiv.innerHTML = carrinho.length === 0 ? "Vazio" : "";
+        let subtotal = 0;
+
+        carrinho.forEach((item, i) => {
+            subtotal += item.preco;
+            listaDiv.innerHTML += `<div>${item.nome} <button class="btn-remover" onclick="remover(${i})">x</button></div>`;
+        });
+
+        let totalFinal = 0;
+        let infoParcela = "";
+        msgErro.textContent = "";
+
+        if (metodo === 'vista') {
+            let desconto = subtotal * 0.085; // 8,5%
+            totalFinal = subtotal - desconto;
+            document.getElementById('out-desconto').textContent = `R$ ${desconto.toFixed(2)}`;
+        } else {
+            // Regra a Prazo: Taxa 6% do total + (6.90 * numParcelas)
+            let n = parseInt(selectParcelas.value);
+            let taxaFixa = subtotal * 0.06;
+            let taxaParcelas = 6.90 * n;
+            let custoAdicional = taxaFixa + taxaParcelas;
+            
+            totalFinal = subtotal + custoAdicional;
+            let valorParcela = totalFinal / n;
+
+            document.getElementById('out-taxa').textContent = `R$ ${custoAdicional.toFixed(2)}`;
+            
+            // Validação da Parcela Mínima (R$ 10,00)
+            if (valorParcela < 10 && subtotal > 0) {
+                msgErro.textContent = `Atenção: Parcela de R$ ${valorParcela.toFixed(2)} é menor que o mínimo permitido (R$ 10,00).`;
+                infoParcela = "Venda não permitida nesta quantidade de parcelas.";
+            } else if (subtotal > 0) {
+                infoParcela = `${n}x de R$ ${valorParcela.toFixed(2)}`;
+            }
+        }
+
+        document.getElementById('out-subtotal').textContent = `R$ ${subtotal.toFixed(2)}`;
+        document.getElementById('out-total').textContent = `R$ ${totalFinal.toFixed(2)}`;
+        document.getElementById('detalhe-parcela').textContent = infoParcela;
+    }
+</script>
+
+</body>
+</html>

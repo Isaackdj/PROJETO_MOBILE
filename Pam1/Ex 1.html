@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Master JS</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #2ecc71;
+            --accent: #9b59b6;
+            --bg: #f4f7f6;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        
+        h2 { text-align: center; color: #333; margin-top: 0; }
+        h3 { font-size: 0.9rem; color: #666; text-transform: uppercase; margin: 15px 0 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+
+        .input-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+        input { padding: 12px; border: 2px solid #dfe6e9; border-radius: 8px; outline: none; transition: 0.3s; font-size: 1rem; }
+        input:focus { border-color: var(--primary); }
+
+        .btn-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px; }
+        
+        button { padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s; background: #dfe6e9; color: #2d3436; }
+        button:hover { background: #b2bec3; transform: translateY(-2px); }
+        
+        .btn-blue { background: var(--primary); color: white; }
+        .btn-green { background: var(--secondary); color: white; }
+        .btn-purple { background: var(--accent); color: white; }
+
+        .result-box { margin-top: 25px; padding: 20px; background: #2d3436; color: #00ff88; border-radius: 10px; min-height: 50px; font-family: 'Courier New', monospace; font-size: 1.1rem; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Super Calculadora</h2>
+
+    <div class="input-grid">
+        <input type="number" id="v1" placeholder="Valor 1 (ou 'A')">
+        <input type="number" id="v2" placeholder="Valor 2 (ou 'B')">
+        <input type="number" id="v3" placeholder="Valor 3 (ou 'C')">
+        <input type="number" id="v4" placeholder="Valor 4">
+    </div>
+
+    <h3>Múltiplos (Usa Valor 1)</h3>
+    <div class="btn-group">
+        <button onclick="calcMult(2)">Dobro</button>
+        <button onclick="calcMult(3)">Triplo</button>
+        <button onclick="calcMult(4)">Quádruplo</button>
+        <button onclick="calcMult(5)">Quíntuplo</button>
+        <button onclick="calcMult(6)">Sêxtuplo</button>
+    </div>
+
+    <h3>Potências (Usa Valor 1)</h3>
+    <div class="btn-group">
+        <button class="btn-blue" onclick="calcPot(2)">Quadrado</button>
+        <button class="btn-blue" onclick="calcPot(3)">Cubo</button>
+        <button class="btn-blue" onclick="calcPot(4)">4ª Potência</button>
+        <button class="btn-blue" onclick="calcPot(5)">5ª Potência</button>
+        <button class="btn-blue" onclick="calcPot(6)">6ª Potência</button>
+    </div>
+
+    <h3>Especiais</h3>
+    <div class="btn-group">
+        <button class="btn-green" onclick="verificarPar()">Par ou Ímpar?</button>
+        <button class="btn-green" onclick="calcularMedia()">Média (Os 4)</button>
+        <button class="btn-purple" style="grid-column: span 2;" onclick="bhaskara()">Fórmula de Bhaskara (A, B, C)</button>
+    </div>
+
+    <div class="result-box" id="res">
+        > Aguardando comando...
+    </div>
+</div>
+
+<script>
+    const resDiv = document.getElementById('res');
+    const getV = (id) => parseFloat(document.getElementById(id).value);
+
+    // Múltiplos
+    function calcMult(fator) {
+        let n = getV('v1');
+        if(isNaN(n)) return resDiv.innerText = "Erro: Insira o Valor 1";
+        resDiv.innerText = `Resultado: ${n * fator}`;
+    }
+
+    // Potências
+    function calcPot(exp) {
+        let n = getV('v1');
+        if(isNaN(n)) return resDiv.innerText = "Erro: Insira o Valor 1";
+        resDiv.innerText = `Resultado: ${Math.pow(n, exp)}`;
+    }
+
+    // Par ou Ímpar
+    function verificarPar() {
+        let n = getV('v1');
+        if(isNaN(n)) return resDiv.innerText = "Erro: Insira o Valor 1";
+        let tipo = (n % 2 === 0) ? "PAR" : "ÍMPAR";
+        resDiv.innerText = `O número ${n} é ${tipo}.`;
+    }
+
+    // Média
+    function calcularMedia() {
+        let valores = [getV('v1'), getV('v2'), getV('v3'), getV('v4')];
+        if(valores.some(isNaN)) return resDiv.innerText = "Erro: Preencha os 4 campos.";
+        let media = valores.reduce((a, b) => a + b) / 4;
+        resDiv.innerText = `Média: ${media.toFixed(2)}`;
+    }
+
+    // Bhaskara
+    function bhaskara() {
+        let a = getV('v1'), b = getV('v2'), c = getV('v3');
+        if(isNaN(a) || isNaN(b) || isNaN(c)) return resDiv.innerText = "Erro: Preencha A, B e C.";
+        if(a === 0) return resDiv.innerText = "Erro: 'A' não pode ser zero.";
+
+        let delta = (b * b) - (4 * a * c);
+        let info = `Delta: ${delta}\n`;
+
+        if(delta < 0) {
+            resDiv.innerText = info + "Não existem raízes reais.";
+        } else {
+            let x1 = (-b + Math.sqrt(delta)) / (2 * a);
+            let x2 = (-b - Math.sqrt(delta)) / (2 * a);
+            resDiv.innerText = info + `x' = ${x1.toFixed(2)}\nx'' = ${x2.toFixed(2)}`;
+        }
+    }
+</script>
+
+</body>
+</html>
